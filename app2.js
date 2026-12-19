@@ -1,10 +1,10 @@
 /* ====== UI shell ====== */
-const TABS=[['home','Path'],['learn','Learn'],['quiz','Quiz'],['verbs','Verbs'],['speak','Speak'],['read','Read'],['words','Words'],['grammar','Grammar'],['phrases','Phrases']];
+const TABS=[['home','Path'],['learn','Learn'],['quiz','Quiz'],['verbs','Verbs'],['speak','Speak'],['read','Read'],['words','Words'],['grammar','Grammar'],['phrases','Phrases'],['ref','Ref'],['me','Me']];
 let TAB=store.get('tab','home');
 function shell(){applyColor();const c=counts();
  $('#app').innerHTML=`<header class="top"><h1>French 5000</h1><span class="pill">${c.seen} started</span><span class="pill">${c.due} due</span></header><main id="main"></main>
  <nav class="tabs">${TABS.map(t=>`<button data-t="${t[0]}" class="${t[0]===TAB?'on':''}">${t[1]}</button>`).join('')}</nav>`;
- document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.t));VIEWS[TAB]()}
+ document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.t));const on=document.querySelector('nav.tabs button.on');if(on&&on.scrollIntoView)try{on.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}VIEWS[TAB]()}
 function go(t){TAB=t;store.set('tab',t);try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll('.pop').forEach(x=>x.remove());shell();window.scrollTo(0,0)}
 const main=()=>$('#main');
 const audioBtn=(t,cls)=>`<button class="audio ${cls||''}" data-say="${esc(t)}" title="Listen" aria-label="Listen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>`;
@@ -13,10 +13,10 @@ const VIEWS={};
 /* ====== HOME = PATH ====== */
 VIEWS.home=()=>{const c=counts(),total=W.length,u=SET.unit,d=D.days[u-1];SET.done=SET.done||{};SET.steps=SET.steps||{};
  const uw=unitWords(u).filter(w=>!w.vul),useen=uw.filter(w=>SRS[w.n]&&SRS[w.n].s).length,ulist=LS.filter(l=>l.u===u);
- const next=ulist.find(l=>!SET.done[l.id]);const pct=Math.round(c.seen/total*100),doneN=Object.keys(SET.done).length;
+ const next=ulist.find(l=>!SET.done[l.id]);const pct=Math.round(c.seen/total*100),doneN=Object.keys(SET.done).length;const tb=(XS.tests[u]||[]).reduce((a,h)=>Math.max(a,h.s),0),bestTxt=tb?` <span class="${tb>=16?'ok':'bad'}">Best: ${tb} / 20.</span>`:'';
  const stepRow=(k,n,title,body,btns)=>`<div class="step"><div class="n">${n}</div><div class="grow"><b>${title}</b> <label class="mut" style="white-space:nowrap"><input type="checkbox" style="width:auto" data-st="${u}-${k}" ${SET.steps[u+'-'+k]?'checked':''}> done</label><div class="mut" style="margin:2px 0 6px">${body}</div><div class="row">${btns}</div></div></div>`;
  main().innerHTML=`<div class="card"><h2>Your path</h2><div class="mut">Follows the Student's Book, unit by unit. Jump to any unit or lesson: there is no timetable. You set the pace.</div>
- <div class="row" style="margin-top:8px">${D.days.map((x,i)=>`<span class="chip ${i+1===u?'on':''}" data-unit="${i+1}" style="${i+1===u?'':'border-color:'+x.color+';color:'+x.color}">Unit ${i+1}</span>`).join('')}</div>
+ <div class="row" style="margin-top:8px">${D.days.map((x,i)=>`<span class="chip ${i+1===u?'on':''}" data-unit="${i+1}" style="${i+1===u?'':'border-color:'+uc(x.color)+';color:'+uc(x.color)}">Unit ${i+1}</span>`).join('')}</div>
  <h3>${esc(d.name)}: ${esc(d.title)}</h3><div class="mut">${useen} of ${uw.length} words started</div><div class="bar"><i style="width:${Math.round(useen/Math.max(1,uw.length)*100)}%"></i></div>
  <p style="margin:8px 0 2px"><b>In this unit you will:</b></p><ul style="margin:2px 0 6px;padding-left:18px">${d.goals.map(g=>`<li>${esc(g)}</li>`).join('')}</ul>
  <p style="margin:4px 0"><b>Method: ${esc(d.method)}.</b> ${esc(d.how)}</p>
@@ -25,8 +25,8 @@ VIEWS.home=()=>{const c=counts(),total=W.length,u=SET.unit,d=D.days[u-1];SET.don
  <div class="step"><div class="n">2</div><div class="grow"><b>Lessons</b> <span class="mut">(${ulist.filter(l=>SET.done[l.id]).length} of ${ulist.length} ticked)</span><div class="mut" style="margin:2px 0 4px">Study a lesson, then check it. Tick it when you own it.</div>
  ${ulist.map(l=>{const st=lessonStats(l);return `<div class="les"><div class="grow"><span class="nm">${lcode(l)}</span> ${esc(l.name)} <span class="mut">${st.n} words</span><div class="bar" style="margin-top:4px"><i style="width:${Math.round(st.s/Math.max(1,st.n)*100)}%"></i></div></div><button data-study="${l.id}">Study</button><button class="ghost" data-lchk="${l.id}">Check</button><input type="checkbox" style="width:auto" data-done="${l.id}" ${SET.done[l.id]?'checked':''} title="I own this lesson"></div>`}).join('')}</div></div>
  ${stepRow('g',3,'Language focus: '+esc(d.gram),esc(d.gramtxt),`<button class="ghost" data-go2="gref">Read the grammar</button><button class="ghost" data-go2="gex">Practise</button>`)}
- ${stepRow('s',4,'Speak and write',esc(d.speak),`<button class="ghost" data-go2="speak">Speaking task</button>`)}
- ${stepRow('t',5,'Unit check','Quiz yourself on the whole unit. <b>80% or more</b>: move on. Less: revisit the lessons you missed and try again.',`<button data-go2="uq">Start the unit quiz</button><button class="ghost" data-go2="mock">Grammar mock test</button>`)}</div>
+ ${stepRow('s',4,'Speak and write',esc(d.speak),`<button class="ghost" data-go2="speak">Speaking task</button><button class="ghost" data-go2="write">Writing task${(XS.writing[u]||{}).done?' (done)':''}</button>`)}
+ ${stepRow('t',5,'Unit check','Take the 20-word unit test from the Workbook. <b>16 or more (80%)</b>: move on. Less: revisit the lessons you missed and try again.'+bestTxt,`<button data-go2="utest">Unit test (20 words)</button><button class="ghost" data-go2="cando">Can-do check</button><button class="ghost" data-go2="uq">Unit quiz</button><button class="ghost" data-go2="mock">Grammar mock test</button>`)}</div>
  <div class="grid"><div class="stat"><b>${c.due}</b>cards due</div><div class="stat"><b>${c.seen}</b>words started</div><div class="stat"><b>${c.mature}</b>words mastered</div><div class="stat"><b>${doneN}</b>lessons ticked</div></div><div class="sp"></div>
  <div class="card"><h2>Overall</h2><div class="mut">${c.seen} of ${total} words started (${pct}%) · ${doneN} of ${LS.length} lessons ticked</div><div class="bar"><i style="width:${pct}%"></i></div></div>
  <div class="card"><h2>Honest tip</h2><p style="margin:0">Recognising words is the easy part. Say every word aloud, do the speaking tasks, and use the Speak tab often. Fluency comes from output.</p></div>
@@ -45,16 +45,19 @@ VIEWS.home=()=>{const c=counts(),total=W.length,u=SET.unit,d=D.days[u-1];SET.don
   else if(k==='gref'){GTAB='ref';GDAY=u-1;store.set('gtab',GTAB);go('grammar')}
   else if(k==='gex'){GTAB='ex';GDAY=u-1;store.set('gtab',GTAB);go('grammar')}
   else if(k==='speak'){SPK.mode='drill';go('speak')}
+  else if(k==='write')goSub('write',u,'home')
+  else if(k==='utest')goSub('test',u,'home')
+  else if(k==='cando')goSub('cando',u,'home')
   else if(k==='uq'){SET.lesson=0;saveSet();QSCOPE='unit';store.set('qscope',QSCOPE);startQuiz('mix');go('quiz')}
   else if(k==='mock'){GTAB='test';store.set('gtab',GTAB);MT=null;go('grammar')}});
  $('#dir').value=SET.dir;$('#dir').onchange=e=>{SET.dir=e.target.value;saveSet()};
  $('#nps').onchange=e=>{SET.nps=Math.max(1,Math.min(200,+e.target.value||10));saveSet();LQ=null};
  $('#rps').onchange=e=>{SET.rps=Math.max(5,Math.min(500,+e.target.value||40));saveSet();LQ=null};
  $('#slow').onchange=e=>{SET.slow=e.target.checked;saveSet()};$('#auto').onchange=e=>{SET.auto=e.target.checked;saveSet()};
- $('#exp').onclick=()=>{const io=$('#io');io.style.display='block';io.value=JSON.stringify({SRS,STAT,SET});io.select()};
+ $('#exp').onclick=()=>{const io=$('#io');io.style.display='block';io.value=JSON.stringify({SRS,STAT,SET,X:XS});io.select()};
  $('#imp').onclick=()=>{const io=$('#io');if(io.style.display==='none'){io.style.display='block';io.value='';io.placeholder='Paste exported progress, then press Import again';return}
-  try{const o=JSON.parse(io.value);SRS=o.SRS||{};STAT=o.STAT||STAT;SET=Object.assign(SET,o.SET||{});saveSrs();saveStat();saveSet();LQ=null;shell()}catch(e){alert('That does not look like exported progress.')}};
- $('#rst').onclick=()=>{if(confirm('Delete all progress on this device?')){SRS={};STAT={streak:0,last:0,log:{}};SET.done={};SET.steps={};saveSrs();saveStat();saveSet();LQ=null;shell()}}};
+  try{const o=JSON.parse(io.value);SRS=o.SRS||{};STAT=o.STAT||STAT;SET=Object.assign(SET,o.SET||{});XS=Object.assign(XS,o.X||{});saveX();applyTheme();saveSrs();saveStat();saveSet();LQ=null;shell()}catch(e){alert('That does not look like exported progress.')}};
+ $('#rst').onclick=()=>{if(confirm('Delete all progress on this device?')){SRS={};STAT={streak:0,last:0,log:{}};SET.done={};SET.steps={};XS=Object.assign(XS,{tests:{},final:[],writing:{},cando:{},shadow:{},lchk:{},passed:{},notebook:[]});saveX();saveSrs();saveStat();saveSet();LQ=null;shell()}}};
 /* ====== LEARN (flashcards) ====== */
 let LQ=null;
 function startLearn(){const q=buildQueue();LQ={queue:[...q.due.map(n=>({n,f:0})),...q.fresh.map(n=>({n,f:1}))],done:0,again:0,flip:false};}

@@ -22,7 +22,7 @@ VIEWS.quiz=()=>{const m=main();
   document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{QSCOPE=b.dataset.sc;store.set('qscope',QSCOPE);VIEWS.quiz()});
   document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{startQuiz(b.dataset.k);VIEWS.quiz()});return}
  if(QZ.err){m.innerHTML=`<div class="card"><p>${esc(QZ.err)}</p><button id="bk">Back</button></div>`;$('#bk').onclick=()=>{QZ=null;VIEWS.quiz()};return}
- if(QZ.i>=QZ.qs.length){const pct=Math.round(QZ.score/QZ.qs.length*100);bump('q');
+ if(QZ.i>=QZ.qs.length){const pct=Math.round(QZ.score/QZ.qs.length*100);if(!QZ.rec){QZ.rec=1;bump('q');if(QSCOPE==='lesson'&&SET.lesson)recLchk(SET.lesson,pct)}
   m.innerHTML=`<div class="card" style="text-align:center"><h2>${QZ.score} / ${QZ.qs.length}</h2><p>${pct>=80?'Excellent!':pct>=60?'Good, keep going.':'Review these and try again.'}</p>${QZ.wrong.length?`<h3>Review</h3>${QZ.wrong.map(w=>`<div class="wl">${audioBtn(label(w))}<div class="a"><b class="${colClass(w)}">${esc(label(w))}</b> · ${esc(w.en)}</div></div>`).join('')}`:''}<div class="row" style="justify-content:center"><button id="rq">New quiz</button></div></div>`;
   QZ.wrong.forEach(w=>{const c=ensure(w.n);c.s=1;c.l++;c.r=0;c.i=0;c.d=today()});saveSrs();$('#rq').onclick=()=>{QZ=null;VIEWS.quiz()};return}
  const q=QZ.qs[QZ.i];

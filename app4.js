@@ -76,7 +76,6 @@ GV.test=()=>{if(!MT){const all=[];for(const d in D.ex)D.ex[d].forEach(s=>s.items
  wireEx($('#gb'),MT,'mt',$('#mts'));$('#mtn').onclick=()=>{MT=null;GV.test()}};
 /* ====== PHRASES ====== */
 VIEWS.phrases=()=>{main().innerHTML=`<div class="card"><input id="pq" placeholder="Search phrases"></div><div id="pl"></div>`;
- const draw=()=>{const q=strip($('#pq').value);$('#pl').innerHTML=D.ph.map(g=>{const items=g.i.filter(x=>!q||strip(x[0]+x[1]).includes(q));if(!items.length)return'';return `<div class="card"><h2 style="color:${g.c}">${esc(g.n)}</h2>${items.map(x=>`<div class="wl">${audioBtn(x[0])}<div class="a"><b>${esc(x[0])}</b><br><span class="mut">${esc(x[1])}</span></div></div>`).join('')}</div>`}).join('')};
+ const draw=()=>{const q=strip($('#pq').value);$('#pl').innerHTML=D.ph.map(g=>{const items=g.i.filter(x=>!q||strip(x[0]+x[1]).includes(q));if(!items.length)return'';return `<div class="card"><h2 style="color:${uc(g.c)}">${esc(g.n)}</h2>${items.map(x=>`<div class="wl">${audioBtn(x[0])}<div class="a"><b>${esc(x[0])}</b><br><span class="mut">${esc(x[1])}</span></div></div>`).join('')}</div>`}).join('')};
  $('#pq').oninput=draw;draw()};
-/* ====== init ====== */
-shell();
+

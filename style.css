@@ -52,3 +52,22 @@ details{border:0;border-top:1px solid var(--rule);border-radius:0;margin:0;backg
 
 .les{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.les .grow{min-width:0}.les button{padding:5px 10px;font-size:14px}.les .nm{font-weight:700;color:var(--c)}
 .step{display:flex;gap:10px;align-items:flex-start;margin:10px 0}.step .n{width:26px;height:26px;border-radius:0;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+/* extras: tables, progress grid, bars, dark theme */
+.xtw{overflow-x:auto;margin:4px 0}
+table.xt{border-collapse:collapse;width:100%;font-size:15px}
+table.xt th{text-align:left;font-weight:700;font-size:13px;letter-spacing:.02em;border-bottom:1.5px solid var(--ink);padding:6px 10px 5px 0;white-space:nowrap}
+table.xt td{padding:6px 10px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+table.xt td.k{font-weight:700;white-space:nowrap}
+table.xt .audio{vertical-align:middle;margin:-2px 0 -2px 4px;width:26px;height:24px}table.xt .audio svg{width:14px;height:14px}table.xt td{white-space:normal}
+.xg{display:flex;gap:10px;align-items:flex-start;margin:8px 0}.xgl{width:52px;flex:none;font-weight:700;font-size:14px;padding-top:2px}
+.xgs{display:flex;flex-wrap:wrap;gap:3px;flex:1}
+button.sq{width:17px;height:17px;padding:0;border:1px solid var(--rule);background:transparent;border-radius:0}
+button.sq.on{border-width:1px}
+.xb{display:flex;align-items:flex-end;gap:5px;height:90px;margin:6px 0 4px}
+.xbc{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
+.xbc i{display:block;width:100%;background:var(--c);min-height:2px}.xbc span{font-size:11px;color:var(--mut)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+[data-theme=dark]{--ink:#ECE8EE;--mut:#A79FAE;--bg:#17131B;--card:#221C27;--line:#3A3341;--rule:#6E6577;--ok:#6FC3C9;--bad:#E58FBF;--m:#8FB0D6;--f:#E08CC2;--night:#0F0C12;--sky:#C9E0EB}
+[data-theme=dark] button{color:#fff}[data-theme=dark] button.ghost{color:var(--ink);border-color:var(--rule)}
+[data-theme=dark] button.soft{color:var(--ink)}
+[data-theme=dark] .chip.on{color:#fff}

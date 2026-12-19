@@ -31,7 +31,8 @@ const saveSet=()=>store.set('set',SET),saveSrs=()=>store.set('srs',SRS),saveStat
 function bump(kind){const t=today();STAT.log[t]=STAT.log[t]||{r:0,n:0,q:0};STAT.log[t][kind]++;
  if(STAT.last!==t){STAT.streak=(STAT.last===t-1)?STAT.streak+1:1;STAT.last=t}saveStat()}
 function dayColor(){return D.days[SET.unit-1].color}
-function applyColor(){const c=dayColor();document.documentElement.style.setProperty('--c',c);document.documentElement.style.setProperty('--ct',D.days[SET.unit-1].tint)}
+const uc=c=>document.documentElement.dataset.theme==='dark'?'color-mix(in srgb,'+c+' 55%,#fff)':c;
+function applyColor(){let c=dayColor(),t=D.days[SET.unit-1].tint;if(document.documentElement.dataset.theme==='dark'){t='color-mix(in srgb,'+c+' 26%,#1B1720)';c='color-mix(in srgb,'+c+' 70%,#fff)'}document.documentElement.style.setProperty('--c',c);document.documentElement.style.setProperty('--ct',t)}
 /* ====== audio ====== */
 let VOICE=null;
 function loadVoices(){try{const v=speechSynthesis.getVoices().filter(x=>/^fr/i.test(x.lang));VOICE=v.find(x=>/fr-FR/i.test(x.lang)&&/google|thomas|amelie|audrey|marie/i.test(x.name))||v.find(x=>/fr-FR/i.test(x.lang))||v[0]||null}catch(e){}}
